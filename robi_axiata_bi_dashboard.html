@@ -1,0 +1,493 @@
+
+<h2 class="sr-only">Robi Axiata PLC — Interactive Financial BI Dashboard covering quarterly performance from 2020 to Q1 2026, with trend charts, KPI cards, and strategic insights.</h2>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Syne', var(--font-sans); }
+  .db { background: transparent; padding: 0; }
+  .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-box { width: 36px; height: 36px; background: #c8102e; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .logo-box span { color: #fff; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; }
+  .title { font-family: 'Syne', var(--font-sans); font-size: 17px; font-weight: 700; color: var(--color-text-primary); }
+  .subtitle { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; font-family: 'DM Mono', monospace; letter-spacing: 0.03em; }
+  .badge { font-size: 10px; font-family: 'DM Mono', monospace; padding: 3px 8px; border-radius: 4px; background: #fff1f1; color: #c8102e; border: 0.5px solid #f5c0c0; }
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 18px; }
+  .tab { font-size: 12px; padding: 5px 14px; border: 0.5px solid var(--color-border-secondary); border-radius: 6px; cursor: pointer; color: var(--color-text-secondary); background: transparent; font-family: 'Syne', var(--font-sans); transition: all 0.15s; }
+  .tab.active { background: #c8102e; color: #fff; border-color: #c8102e; }
+  .tab:hover:not(.active) { background: var(--color-background-secondary); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+  .kpi { background: var(--color-background-secondary); border-radius: 8px; padding: 12px 14px; }
+  .kpi-label { font-size: 10px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+  .kpi-value { font-size: 22px; font-weight: 700; font-family: 'Syne', var(--font-sans); color: var(--color-text-primary); line-height: 1; }
+  .kpi-delta { font-size: 10px; font-family: 'DM Mono', monospace; margin-top: 4px; }
+  .kpi-delta.up { color: #1a7a3e; }
+  .kpi-delta.down { color: #c8102e; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .chart-full { margin-bottom: 14px; }
+  .chart-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 14px 16px; }
+  .chart-title { font-size: 12px; font-weight: 600; color: var(--color-text-primary); font-family: 'Syne', var(--font-sans); margin-bottom: 2px; }
+  .chart-meta { font-size: 10px; color: var(--color-text-tertiary); font-family: 'DM Mono', monospace; margin-bottom: 12px; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary); font-family: 'DM Mono', monospace; }
+  .leg-swatch { width: 10px; height: 10px; border-radius: 2px; }
+  .insights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .insight { background: var(--color-background-secondary); border-radius: 8px; padding: 12px 14px; border-left: 3px solid transparent; }
+  .insight.bull { border-left-color: #1a7a3e; }
+  .insight.bear { border-left-color: #c8102e; }
+  .insight.neutral { border-left-color: #888; }
+  .insight-head { font-size: 11px; font-weight: 600; font-family: 'Syne', var(--font-sans); color: var(--color-text-primary); margin-bottom: 4px; }
+  .insight-body { font-size: 11px; color: var(--color-text-secondary); line-height: 1.5; }
+  .forecast-label { font-size: 10px; font-family: 'DM Mono', monospace; color: #7a5a00; background: #fff8e1; border: 0.5px dashed #e0b800; padding: 2px 7px; border-radius: 4px; display: inline-block; margin-bottom: 10px; }
+  .section-divider { font-size: 10px; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-tertiary); margin: 16px 0 10px; border-bottom: 0.5px solid var(--color-border-tertiary); padding-bottom: 4px; }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+  .tax-bar { height: 8px; border-radius: 4px; background: #f5c0c0; overflow: hidden; margin-top: 4px; }
+  .tax-fill { height: 100%; background: #c8102e; border-radius: 4px; }
+  .priority-list { list-style: none; }
+  .priority-list li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .priority-list li:last-child { border-bottom: none; }
+  .pri-num { font-size: 13px; font-weight: 700; font-family: 'DM Mono', monospace; color: #c8102e; min-width: 20px; }
+  .pri-title { font-size: 12px; font-weight: 600; font-family: 'Syne', var(--font-sans); color: var(--color-text-primary); }
+  .pri-body { font-size: 11px; color: var(--color-text-secondary); line-height: 1.5; margin-top: 2px; }
+</style>
+
+<div class="db">
+  <div class="header">
+    <div class="brand">
+      <div class="logo-box"><span>robi</span></div>
+      <div>
+        <div class="title">Robi Axiata PLC — Financial Intelligence</div>
+        <div class="subtitle">FY2020–Q1'26 · BDT million · Consolidated</div>
+      </div>
+    </div>
+    <span class="badge">Q1 2026 Latest</span>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('overview')">Overview</button>
+    <button class="tab" onclick="switchTab('revenue')">Revenue & ARPU</button>
+    <button class="tab" onclick="switchTab('profitability')">Profitability</button>
+    <button class="tab" onclick="switchTab('subscribers')">Subscribers & Data</button>
+    <button class="tab" onclick="switchTab('strategy')">Strategy & Forecast</button>
+  </div>
+
+  <div id="overview" class="view-panel active">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Q1'26 Revenue</div>
+        <div class="kpi-value">25,312</div>
+        <div class="kpi-delta up">▲ +8.1% YoY</div>
+        <div class="kpi-delta" style="color:var(--color-text-tertiary)">BDT mn</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">EBITDA Margin</div>
+        <div class="kpi-value">53.3%</div>
+        <div class="kpi-delta up">▲ +5.9pp YoY</div>
+        <div class="kpi-delta" style="color:var(--color-text-tertiary)">Q1'26</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">PAT Q1'26</div>
+        <div class="kpi-value">2,323</div>
+        <div class="kpi-delta up">▲ +85.2% YoY</div>
+        <div class="kpi-delta" style="color:var(--color-text-tertiary)">BDT mn</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Subscribers</div>
+        <div class="kpi-value">57.4M</div>
+        <div class="kpi-delta" style="color:var(--color-text-tertiary)">Stable vs Q4'25</div>
+        <div class="kpi-delta up">77.6% data users</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi">
+        <div class="kpi-label">ARPU Q1'26</div>
+        <div class="kpi-value">147</div>
+        <div class="kpi-delta up">▲ +6.3% YoY</div>
+        <div class="kpi-delta" style="color:var(--color-text-tertiary)">BDT</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">4G Sites</div>
+        <div class="kpi-value">19,303</div>
+        <div class="kpi-delta up">▲ +284 in Q1'26</div>
+        <div class="kpi-delta" style="color:var(--color-text-tertiary)">100% 4G</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Data Usage</div>
+        <div class="kpi-value">8.95</div>
+        <div class="kpi-delta up">▲ +15.4% YoY</div>
+        <div class="kpi-delta" style="color:var(--color-text-tertiary)">GB/sub/month</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">EPS Q1'26</div>
+        <div class="kpi-value">0.44</div>
+        <div class="kpi-delta up">▲ +85.2% YoY</div>
+        <div class="kpi-delta" style="color:var(--color-text-tertiary)">BDT</div>
+      </div>
+    </div>
+
+    <div class="chart-full chart-card">
+      <div class="chart-title">Annual revenue trajectory</div>
+      <div class="chart-meta">BDT million · 2020–2025 yearly total + Q1 2026 annualised</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#c8102e"></span>Total revenue</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#1a7a3e"></span>EBITDA</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#e4a800"></span>PAT</span>
+      </div>
+      <div style="position:relative;width:100%;height:260px">
+        <canvas id="mainRevChart" role="img" aria-label="Annual revenue, EBITDA and PAT from 2020 to 2025 showing consistent growth">Revenue growth from 76,643 in 2020 to 99,922 in 2025. EBITDA from 31,207 to 50,455. PAT from 1,554 to 9,371.</canvas>
+      </div>
+    </div>
+
+    <div class="section-divider">Key Metrics Overview</div>
+    <div class="insights-grid">
+      <div class="insight bull">
+        <div class="insight-head">Profit inflection confirmed</div>
+        <div class="insight-body">PAT grew 85.2% YoY in Q1'26. From near-zero in 2020–21, Robi has achieved consistent profitability, with FY2025 PAT at BDT 9.4 bn.</div>
+      </div>
+      <div class="insight bull">
+        <div class="insight-head">Data engine firing</div>
+        <div class="insight-body">Data revenue is 44% of total, highest among Bangladesh MNOs. 4G subscriber base crossed 40M milestone in Q1'26. Usage up 15.4% YoY.</div>
+      </div>
+      <div class="insight bear">
+        <div class="insight-head">Tax burden structural risk</div>
+        <div class="insight-body">Govt exchequer contribution hit 82% of Q1'26 revenue. This has climbed from 56% in 2021, materially constraining free cash flow.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="revenue" class="view-panel">
+    <div class="section-divider">Quarterly Revenue Trend</div>
+    <div class="chart-card chart-full">
+      <div class="chart-title">Quarterly total revenue (BDT mn)</div>
+      <div class="chart-meta">Q1 2020 – Q1 2026 · 25 quarters</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#c8102e"></span>Revenue</span>
+      </div>
+      <div style="position:relative;width:100%;height:240px">
+        <canvas id="qRevChart" role="img" aria-label="Quarterly revenue Q1 2020 to Q1 2026">Quarterly revenue rising from 19,477 in Q1 2020 to 25,312 in Q1 2026.</canvas>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">ARPU trend (BDT)</div>
+        <div class="chart-meta">Service ARPU per quarter</div>
+        <div class="legend-row">
+          <span class="leg-item"><span class="leg-swatch" style="background:#185FA5"></span>ARPU</span>
+        </div>
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="arputChart" role="img" aria-label="ARPU trend from 125 BDT in 2020 to 147 BDT in Q1 2026">ARPU rose from 125 in 2020 to a peak of 150 in Q4 2025.</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Revenue mix — Q1 2026</div>
+        <div class="chart-meta">Mobile · Interconnect · Other</div>
+        <div class="legend-row">
+          <span class="leg-item"><span class="leg-swatch" style="background:#c8102e"></span>Mobile 92%</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:#185FA5"></span>Interconnect 5%</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:#e4a800"></span>Other 3%</span>
+        </div>
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="revMixChart" role="img" aria-label="Revenue mix: Mobile 92%, Interconnect 5%, Other 3%">Mobile services dominate at 92% of revenue.</canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="profitability" class="view-panel">
+    <div class="section-divider">Profitability Deep-Dive</div>
+    <div class="chart-card chart-full">
+      <div class="chart-title">EBITDA and EBITDA margin</div>
+      <div class="chart-meta">Quarterly · BDT mn + margin %</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#c8102e"></span>EBITDA (BDT mn)</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#185FA5; border-radius:0; height:3px; width:16px"></span>Margin %</span>
+      </div>
+      <div style="position:relative;width:100%;height:240px">
+        <canvas id="ebitdaChart" role="img" aria-label="Quarterly EBITDA and margin from Q1 2022 to Q1 2026">EBITDA grew from 8,511 in Q1 2022 to 13,500 in Q1 2026. Margin expanded from ~42% to 53.3%.</canvas>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">PAT quarterly (BDT mn)</div>
+        <div class="chart-meta">Profit after tax — recent 9 quarters</div>
+        <div class="legend-row">
+          <span class="leg-item"><span class="leg-swatch" style="background:#1a7a3e"></span>PAT</span>
+        </div>
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="patChart" role="img" aria-label="PAT growing from 1,255 in Q1 2025 to 2,323 in Q1 2026">PAT: Q1'25 1,255 → Q2'25 2,574 → Q3'25 2,423 → Q4'25 3,119 → Q1'26 2,323.</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Net Debt / EBITDA leverage</div>
+        <div class="chart-meta">Leverage ratio trend (Q1 2025 – Q1 2026)</div>
+        <div class="legend-row">
+          <span class="leg-item"><span class="leg-swatch" style="background:#e4a800"></span>Net Debt (BDT bn)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:#888;border-radius:0;height:3px;width:16px"></span>Ratio</span>
+        </div>
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="debtChart" role="img" aria-label="Net debt rose from 46.8bn in Q1 2025 to 52bn in Q1 2026, leverage ratio steady at 0.9-1.0x">Net debt/EBITDA stable at ~1.0x.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">Government Tax Contribution</div>
+    <div class="chart-card">
+      <div class="chart-title">Govt exchequer contribution as % of revenue</div>
+      <div class="chart-meta">Includes spectrum, tax, VAT, duties, revenue sharing</div>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-family:'DM Mono',monospace;color:var(--color-text-secondary);margin-bottom:6px">
+          <span>2021 · 56%</span><span>2022 · 56%</span><span>2023 · 57%</span><span>2024 · 64%</span><span>2025 · 62%</span><span>Q1'26 · 82%</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end">
+          <div><div style="height:56px;background:#f5c0c0;border-radius:4px 4px 0 0;display:flex;align-items:flex-end;justify-content:center"><div style="height:56%;background:#c8102e;width:100%;border-radius:4px 4px 0 0"></div></div><div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--color-text-tertiary);text-align:center;margin-top:3px">2021</div></div>
+          <div><div style="height:56px;background:#f5c0c0;border-radius:4px 4px 0 0;display:flex;align-items:flex-end;justify-content:center"><div style="height:56%;background:#c8102e;width:100%;border-radius:4px 4px 0 0"></div></div><div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--color-text-tertiary);text-align:center;margin-top:3px">2022</div></div>
+          <div><div style="height:57px;background:#f5c0c0;border-radius:4px 4px 0 0;display:flex;align-items:flex-end;justify-content:center"><div style="height:57%;background:#c8102e;width:100%;border-radius:4px 4px 0 0"></div></div><div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--color-text-tertiary);text-align:center;margin-top:3px">2023</div></div>
+          <div><div style="height:64px;background:#f5c0c0;border-radius:4px 4px 0 0;display:flex;align-items:flex-end;justify-content:center"><div style="height:64%;background:#c8102e;width:100%;border-radius:4px 4px 0 0"></div></div><div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--color-text-tertiary);text-align:center;margin-top:3px">2024</div></div>
+          <div><div style="height:62px;background:#f5c0c0;border-radius:4px 4px 0 0;display:flex;align-items:flex-end;justify-content:center"><div style="height:62%;background:#c8102e;width:100%;border-radius:4px 4px 0 0"></div></div><div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--color-text-tertiary);text-align:center;margin-top:3px">2025</div></div>
+          <div><div style="height:82px;background:#f5c0c0;border-radius:4px 4px 0 0;display:flex;align-items:flex-end;justify-content:center"><div style="height:82%;background:#8b0000;width:100%;border-radius:4px 4px 0 0"></div></div><div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--color-text-tertiary);text-align:center;margin-top:3px">Q1'26</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="subscribers" class="view-panel">
+    <div class="section-divider">Subscriber Base & Data Adoption</div>
+    <div class="chart-card chart-full">
+      <div class="chart-title">Total vs data subscribers (million)</div>
+      <div class="chart-meta">Q1 2020 – Q1 2026</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#c8102e"></span>Total subs</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#185FA5"></span>Internet subs</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#1a7a3e"></span>4G subs</span>
+      </div>
+      <div style="position:relative;width:100%;height:240px">
+        <canvas id="subChart" role="img" aria-label="Total subscribers vs internet subscribers vs 4G subscribers from 2020 to Q1 2026">Total subs grew from 49.7M in Q1 2020 to 57.4M in Q1 2026. Internet subs 32.2M to 44.5M. 4G subs 36.7M to 40.3M.</canvas>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">Data usage GB/sub/month</div>
+        <div class="chart-meta">Steady growth with accelerating trend</div>
+        <div class="legend-row">
+          <span class="leg-item"><span class="leg-swatch" style="background:#185FA5"></span>GB/sub/mo</span>
+        </div>
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="gbChart" role="img" aria-label="Data usage per subscriber per month from 2.5GB in 2020 to 8.95GB in Q1 2026">Usage rose from 2.5 GB in 2020 to 8.95 GB in Q1 2026, a 3.6x increase.</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Digital KPIs — Q1 2026</div>
+        <div class="chart-meta">Highest among Bangladesh MNOs in all categories</div>
+        <div style="margin-top:8px">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);font-family:'DM Mono',monospace"><span>Data revenue share</span><span style="color:#c8102e;font-weight:500">44%</span></div><div class="tax-bar"><div class="tax-fill" style="width:44%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);font-family:'DM Mono',monospace"><span>Mobile internet penetration</span><span style="color:#c8102e;font-weight:500">77.6%</span></div><div class="tax-bar"><div class="tax-fill" style="width:77.6%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);font-family:'DM Mono',monospace"><span>4G internet penetration</span><span style="color:#c8102e;font-weight:500">90.4%</span></div><div class="tax-bar"><div class="tax-fill" style="width:90.4%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);font-family:'DM Mono',monospace"><span>Smartphone penetration</span><span style="color:#c8102e;font-weight:500">70.2%</span></div><div class="tax-bar"><div class="tax-fill" style="width:70.2%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);font-family:'DM Mono',monospace"><span>Self-care app penetration</span><span style="color:#c8102e;font-weight:500">53.6%</span></div><div class="tax-bar"><div class="tax-fill" style="width:53.6%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);font-family:'DM Mono',monospace"><span>Digital recharge share</span><span style="color:#c8102e;font-weight:500">51%</span></div><div class="tax-bar"><div class="tax-fill" style="width:51%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="strategy" class="view-panel">
+    <div class="section-divider">Revenue & PAT Forecast (2026–2027)</div>
+    <div class="chart-card chart-full">
+      <div class="chart-title">Revenue forecast — linear trend extrapolation</div>
+      <div class="forecast-label">⚠ Forecast based on 6-year trend regression · illustrative only</div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-swatch" style="background:#c8102e"></span>Actual revenue</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:#e4a800;opacity:0.7"></span>Forecast</span>
+      </div>
+      <div style="position:relative;width:100%;height:240px">
+        <canvas id="forecastChart" role="img" aria-label="Revenue forecast from 2020 to 2027 based on trend">Actual revenue grew from 76bn in 2020 to 99.9bn in 2025. Forecast projects 108bn in 2026 and 116bn in 2027.</canvas>
+      </div>
+    </div>
+
+    <div class="section-divider">Strategic Business Priorities</div>
+    <ul class="priority-list">
+      <li>
+        <span class="pri-num">01</span>
+        <div><div class="pri-title">Data monetisation at scale</div><div class="pri-body">Data revenue (44% of total) is the primary growth lever. With 4G penetration at 90.4% and data usage growing 22.5% YoY, ARPU uplift via premium data bundles and tiered plans is the clearest near-term revenue driver.</div></div>
+      </li>
+      <li>
+        <span class="pri-num">02</span>
+        <div><div class="pri-title">AI-driven personalisation & digital channels</div><div class="pri-body">Robi's CEO explicitly flagged AI-driven personalized offers as a key profit driver. MyRobi app penetration at 53.6% and digital recharge at 51% give a strong base for reducing churn and driving ARPU expansion without proportional cost growth.</div></div>
+      </li>
+      <li>
+        <span class="pri-num">03</span>
+        <div><div class="pri-title">Cost discipline to defend EBITDA margin</div><div class="pri-body">EBITDA margin of 53.3% is best-in-class in the region. Admin expenses declined 14% YoY in Q1'26. Sustaining this requires continued OpEx rationalisation amid rising network depreciation from 5G readiness investment.</div></div>
+      </li>
+      <li>
+        <span class="pri-num">04</span>
+        <div><div class="pri-title">Tax rationalisation advocacy</div><div class="pri-body">At 82% of Q1'26 revenue paid to government, Robi is actively lobbying for tax rationalization. A reduction to 60% levels (2021–22) could release ~BDT 5bn+ annually into free cash flow, accelerating deleveraging and dividends.</div></div>
+      </li>
+      <li>
+        <span class="pri-num">05</span>
+        <div><div class="pri-title">Digital services ecosystem (HealthPlus, bdapps, AxEnTec)</div><div class="pri-body">Robi's subsidiaries — AxEnTec (IaaS/cloud), r ventures (FinTech/OTT investments), RedDot (developer platform) — are early-stage but signal a pivot to TechCo. HealthPlus reaching 405K subscribers is a proof-of-concept for adjacent digital revenue.</div></div>
+      </li>
+      <li>
+        <span class="pri-num">06</span>
+        <div><div class="pri-title">5G spectrum readiness & network quality</div><div class="pri-body">Call drop rate fell 14.3% YoY. All 19,303 sites are 4G-capable. Spectrum acquired in July 2025 (20 MHz for 7.6 years) positions Robi for eventual 5G rollout, with capex guided to remain disciplined at ~3–7 BDT bn per quarter.</div></div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.remove('active'));
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+const qLabels = ['Q1\'20','Q2\'20','Q3\'20','Q4\'20','Q1\'21','Q2\'21','Q3\'21','Q4\'21','Q1\'22','Q2\'22','Q3\'22','Q4\'22','Q1\'23','Q2\'23','Q3\'23','Q4\'23','Q1\'24','Q2\'24','Q3\'24','Q4\'24','Q1\'25','Q2\'25','Q3\'25','Q4\'25','Q1\'26'];
+const qRev = [19477,17627,19337,19202,19810,20308,20850,20456,20189,21054,22074,22543,23477,25399,25435,25112,25162,26040,24744,23557,23411,25548,25114,25849,25312];
+const qARPU = [125,115,124,121,123,125,127,122,121,124,129,133,138,146,144,140,128,130,132,126,125,129,134,150,147];
+const qEBITDA = [null,null,null,null,null,null,null,null,8511,9670,9698,10664,10516,10655,11897,12922,12202,12230,13401,12983,11109,13467,12931,12948,13500];
+const qEBITDAM = [null,null,null,null,null,null,null,null,42.2,45.9,43.9,47.3,44.8,41.9,46.8,51.5,48.5,47.0,54.2,55.1,47.5,52.7,51.5,50.1,53.3];
+const qPAT = [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1067,1075,1887,2999,1255,2574,2423,3119,2323];
+const totalSubs = [49.7,48.0,50.1,50.9,51.9,51.8,53.0,53.7,54.1,54.5,54.4,54.4,55.6,56.4,57.6,58.7,58.1,59.5,57.9,56.7,56.4,57.4,57.5,57.4,57.4];
+const intSubs = [32.2,32.2,34.7,35.2,36.7,37.5,39.2,39.6,39.7,40.5,41.1,41.1,42.1,43.1,44.2,44.7,43.6,45.4,44.4,42.6,42.5,44.1,44.8,44.5,44.5];
+const fourGSubs = [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,36.7,38.5,39.6,39.9,40.3];
+const gbData = [2.49,2.94,2.96,3.12,3.44,4.0,4.36,4.45,4.74,5.25,5.85,6.18,6.38,6.59,6.83,6.43,6.58,7.38,6.45,7.62,7.94,8.68,8.50,8.64,8.95];
+
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
+const labelColor = isDark ? '#aaa' : '#888';
+
+const defOpts = (yLabel) => ({
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + Math.round(ctx.raw).toLocaleString() } } },
+  scales: { x: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono', monospace" }, maxRotation: 45, autoSkip: true, maxTicksLimit: 10 }, grid: { color: gridColor } }, y: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono', monospace" } }, grid: { color: gridColor } } }
+});
+
+new Chart(document.getElementById('mainRevChart'), {
+  type: 'bar',
+  data: {
+    labels: ['2020','2021','2022','2023','2024','2025'],
+    datasets: [
+      { label: 'Revenue', data: [75643,81424,85860,99423,99503,99922], backgroundColor: '#c8102e' },
+      { label: 'EBITDA', data: [31207,33082,38543,46000,50816,50455], backgroundColor: '#1a7a3e' },
+      { label: 'PAT', data: [1554,1803,1827,3210,7028,9371], backgroundColor: '#e4a800' }
+    ]
+  },
+  options: { ...defOpts('BDT mn'), plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + Math.round(ctx.raw).toLocaleString() } } } }
+});
+
+new Chart(document.getElementById('qRevChart'), {
+  type: 'bar',
+  data: { labels: qLabels, datasets: [{ label: 'Revenue', data: qRev, backgroundColor: qRev.map((_,i) => i===24 ? '#8b0000' : '#c8102e') }] },
+  options: defOpts('BDT mn')
+});
+
+new Chart(document.getElementById('arputChart'), {
+  type: 'line',
+  data: { labels: qLabels, datasets: [{ label: 'ARPU', data: qARPU, borderColor: '#185FA5', backgroundColor: 'rgba(24,95,165,0.08)', tension: 0.3, fill: true, pointRadius: 2, pointBackgroundColor: '#185FA5' }] },
+  options: defOpts('BDT')
+});
+
+new Chart(document.getElementById('revMixChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Mobile services', 'Interconnect', 'Other'],
+    datasets: [{ data: [23304, 1178, 830], backgroundColor: ['#c8102e','#185FA5','#e4a800'], borderWidth: 0 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': BDT ' + Math.round(ctx.raw).toLocaleString() + 'mn' } } }, cutout: '60%' }
+});
+
+const ebitdaLabels = qLabels.slice(8);
+new Chart(document.getElementById('ebitdaChart'), {
+  type: 'bar',
+  data: {
+    labels: ebitdaLabels,
+    datasets: [
+      { type: 'bar', label: 'EBITDA', data: qEBITDA.slice(8), backgroundColor: '#c8102e', yAxisID: 'y' },
+      { type: 'line', label: 'Margin %', data: qEBITDAM.slice(8), borderColor: '#185FA5', tension: 0.3, pointRadius: 3, yAxisID: 'y2', borderDash: [4,2] }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: {} },
+    scales: {
+      x: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono',monospace" }, maxRotation: 45 }, grid: { color: gridColor } },
+      y: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono',monospace" }, callback: v => Math.round(v/1000)+'k' }, grid: { color: gridColor } },
+      y2: { position: 'right', ticks: { color: '#185FA5', font: { size: 9, family: "'DM Mono',monospace" }, callback: v => v+'%' }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('patChart'), {
+  type: 'bar',
+  data: { labels: ['Q1\'24','Q2\'24','Q3\'24','Q4\'24','Q1\'25','Q2\'25','Q3\'25','Q4\'25','Q1\'26'], datasets: [{ label: 'PAT', data: [1067,1075,1887,2999,1255,2574,2423,3119,2323], backgroundColor: '#1a7a3e' }] },
+  options: defOpts('BDT mn')
+});
+
+new Chart(document.getElementById('debtChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Q1\'25','Q2\'25','Q3\'25','Q4\'25','Q1\'26'],
+    datasets: [
+      { type: 'bar', label: 'Net Debt (BDT bn)', data: [46.8,48.1,43.6,46.9,52.0], backgroundColor: '#e4a800', yAxisID: 'y' },
+      { type: 'line', label: 'ND/EBITDA', data: [0.9,0.9,0.9,0.9,1.0], borderColor: '#888', tension: 0.3, pointRadius: 4, yAxisID: 'y2' }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: labelColor, font: { size: 10, family: "'DM Mono',monospace" } }, grid: { color: gridColor } },
+      y: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono',monospace" } }, grid: { color: gridColor } },
+      y2: { position: 'right', min: 0, max: 2, ticks: { color: '#888', font: { size: 9, family: "'DM Mono',monospace" }, callback: v => v.toFixed(1)+'x' }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('subChart'), {
+  type: 'line',
+  data: {
+    labels: qLabels,
+    datasets: [
+      { label: 'Total subs', data: totalSubs, borderColor: '#c8102e', tension: 0.3, pointRadius: 1.5, fill: false },
+      { label: 'Internet subs', data: intSubs, borderColor: '#185FA5', tension: 0.3, pointRadius: 1.5, fill: false },
+      { label: '4G subs', data: fourGSubs, borderColor: '#1a7a3e', tension: 0.3, pointRadius: 1.5, fill: false }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: {
+    x: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono',monospace" }, maxRotation: 45, maxTicksLimit: 10 }, grid: { color: gridColor } },
+    y: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono',monospace" }, callback: v => v+'M' }, grid: { color: gridColor } }
+  }}
+});
+
+new Chart(document.getElementById('gbChart'), {
+  type: 'line',
+  data: { labels: qLabels, datasets: [{ label: 'GB/sub/month', data: gbData, borderColor: '#185FA5', backgroundColor: 'rgba(24,95,165,0.07)', tension: 0.3, fill: true, pointRadius: 2 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: {
+    x: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono',monospace" }, maxRotation: 45, maxTicksLimit: 10 }, grid: { color: gridColor } },
+    y: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono',monospace" }, callback: v => v.toFixed(1)+' GB' }, grid: { color: gridColor } }
+  }}
+});
+
+const fcActual = [75643,81424,85860,99423,99503,99922];
+const fcForecast = [null,null,null,null,null,99922,108000,116000];
+new Chart(document.getElementById('forecastChart'), {
+  type: 'line',
+  data: {
+    labels: ['2020','2021','2022','2023','2024','2025','2026F','2027F'],
+    datasets: [
+      { label: 'Actual revenue', data: [...fcActual,null,null], borderColor: '#c8102e', backgroundColor: 'rgba(200,16,46,0.07)', fill: true, tension: 0.3, pointRadius: 4, borderWidth: 2 },
+      { label: 'Forecast', data: fcForecast, borderColor: '#e4a800', backgroundColor: 'rgba(228,168,0,0.07)', fill: true, tension: 0.3, pointRadius: 4, borderDash: [6,3], borderWidth: 2 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: {
+    x: { ticks: { color: labelColor, font: { size: 10, family: "'DM Mono',monospace" } }, grid: { color: gridColor } },
+    y: { ticks: { color: labelColor, font: { size: 9, family: "'DM Mono',monospace" }, callback: v => Math.round(v/1000)+'k' }, grid: { color: gridColor } }
+  }}
+});
+</script>
